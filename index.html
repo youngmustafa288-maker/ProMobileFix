@@ -157,6 +157,9 @@ h1{font-family:var(--dsp);font-weight:800;text-transform:uppercase;font-size:46p
 .serving .lab{display:flex;align-items:center;gap:7px;font-family:var(--dsp);font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 .serving .lab .dot{width:7px;height:7px;background:var(--green)}
 .serving.go .m{animation:rise .5s .2s var(--ease) both}
+.leave{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14.5px;font-weight:500;cursor:pointer;transition:background .3s var(--ease),border-color .3s var(--ease)}
+.leave input{width:19px;height:19px;margin:0;accent-color:var(--green);flex:none}
+.leave.on{background:#e7f6ec;border-color:var(--green);color:#0b5a2a}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:24px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line)}
 .stats div{padding:12px 0 12px 2px}
@@ -301,14 +304,14 @@ nav.tabs button small{display:block;font-family:var(--txt);font-weight:500;font-
     <div class="seg stg" style="--i:1" id="ctrSeg"></div>
     <div class="filters stg" style="--i:2" id="flt"></div>
     <div class="serving stg" style="--i:3" id="serving"></div>
+    <label class="leave" id="leaveBox" style="display:none"><input type="checkbox" id="leaveCb"><span data-t="leftPhone"></span></label>
     <button class="btn y stg" style="--i:4" id="bNext"><span data-t="callNext"></span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <div class="pair stg" style="--i:5">
       <button class="btn o sm" id="bRecall" data-t="recall"></button>
       <button class="btn o sm" id="bSkip" data-t="skip"></button>
     </div>
-    <button class="btn sm" id="bRepair" style="display:none" data-t="toRepair"></button>
-    <div class="stats stg" style="--i:6" id="stats"></div>
+        <div class="stats stg" style="--i:6" id="stats"></div>
     <div class="sect stg" style="--i:7"><h3><span data-t="inRepair" style="all:unset"></span><span id="repCount"></span></h3><ul class="rows" id="repairList"></ul></div>
     <div class="sect stg" style="--i:8"><h3><span data-t="waitingT" style="all:unset"></span><span id="waitCount"></span></h3><ul class="rows" id="waitList"></ul></div>
     <button class="textbtn" id="bReset" data-t="reset"></button>
@@ -363,7 +366,7 @@ ms:{tagline:'Sistem giliran · demo',tabSubC:'Telefon pelanggan',tabSubS:'Telefo
   repairing:'Telefon sedang dibaiki. Kami akan WhatsApp bila siap.',readyMsg:'Telefon anda dah siap. Sila ambil di kaunter.',
   skipped:'Nombor dilangkau. Sila jumpa staff kami.',doneMsg:'Selesai. Terima kasih kerana datang!',counter:'Kaunter',newTicket:'Ambil nombor baru',
   myCounter:'Kaunter saya',fltAll:'Semua servis',serving:'Sedang dilayan',noWa:'Tiada no. WhatsApp',free:'Kosong',freeHint:'Tekan panggil seterusnya untuk mula.',
-  callNext:'Panggil seterusnya',recall:'Panggil semula',skip:'Langkau',toRepair:'Terima telefon untuk baiki',
+  callNext:'Panggil seterusnya',recall:'Panggil semula',skip:'Langkau',toRepair:'Terima telefon untuk baiki',leftPhone:'Pelanggan tinggal telefon untuk baiki',
   stWait:'Menunggu',stServed:'Dilayan hari ini',stRep:'Dalam baiki',inRepair:'Dalam baiki',waitingT:'Menunggu',
   phones:'{n} telefon',people:'{n} orang',phone1:'{n} telefon',person1:'{n} orang',beingRep:'Sedang dibaiki',readyWa:'Siap · WhatsApp',readySent:'Siap, WhatsApp dihantar',collected:'Dah ambil',
   noRep:'Tiada telefon dalam baiki.',noWait:'Tiada pelanggan menunggu.',reset:'Reset demo',
@@ -383,7 +386,7 @@ en:{tagline:'Queue system · demo',tabSubC:"Customer's phone",tabSubS:'Staff pho
   repairing:'Your phone is being repaired. We\'ll WhatsApp you when it\'s done.',readyMsg:'Your phone is ready. Please collect it at the counter.',
   skipped:'Your number was skipped. Please see our staff.',doneMsg:'All done. Thanks for coming!',counter:'Counter',newTicket:'Get a new number',
   myCounter:'My counter',fltAll:'All services',serving:'Now serving',noWa:'No WhatsApp no.',free:'Free',freeHint:'Press call next to start.',
-  callNext:'Call next',recall:'Call again',skip:'Skip',toRepair:'Take phone in for repair',
+  callNext:'Call next',recall:'Call again',skip:'Skip',toRepair:'Take phone in for repair',leftPhone:'Customer left phone for repair',
   stWait:'Waiting',stServed:'Served today',stRep:'In repair',inRepair:'In repair',waitingT:'Waiting',
   phones:'{n} phones',people:'{n} people',phone1:'{n} phone',person1:'{n} person',beingRep:'Being repaired',readyWa:'Done · WhatsApp',readySent:'Ready, WhatsApp sent',collected:'Picked up',
   noRep:'No phones in repair.',noWait:'No customers waiting.',reset:'Reset demo',
@@ -441,7 +444,10 @@ function take(){
 }
 function callNext(c,skip){
   const k=S.ctr[c],cur=k.cur&&T(k.cur);
-  if(cur&&cur.status==='serving'){cur.status=skip?'skipped':'done';if(!skip)S.served++}
+  if(cur&&cur.status==='serving'){
+    if(!skip&&cur.leave){cur.status='repairing';cur.counter=null;toast(t('tToRep',{c:cur.code}))}
+    else cur.status=skip?'skipped':'done';
+    if(!skip)S.served++}
   k.cur=null;
   const nx=waiting(k.flt)[0];
   if(!nx){save();toast(t('tNoOne'));return}
@@ -531,7 +537,8 @@ function renderStaff(){
   const sEl=$('serving');sEl.classList.toggle('go',go);
   sEl.innerHTML=cur?`<div class="n ${go?'go':''}">${digits(cur.code)}</div><div class="m"><div class="lab"><span class="dot"></span>${t('serving')}</div><b>${sv(cur.svc,0)}</b>${cur.phone?'WhatsApp '+cur.phone:t('noWa')}</div>`
     :`<div class="m"><div class="lab">${t('counter')} ${myCtr}</div><b>${t('free')}</b>${t('freeHint')}</div>`;
-  $('bRepair').style.display=cur&&cur.svc==='R'?'flex':'none';
+  const lb=$('leaveBox');lb.style.display=cur&&cur.svc==='R'?'flex':'none';
+  $('leaveCb').checked=!!(cur&&cur.leave);lb.classList.toggle('on',!!(cur&&cur.leave));
   const rep=S.tickets.filter(x=>x.status==='repairing'||x.status==='ready'),w=waiting();
   const vals=[w.length,S.served,rep.length],ps=prevStats.split(',');
   $('stats').innerHTML=[[t('stWait')],[t('stServed')],[t('stRep')]].map(([l],i)=>`<div><b class="${prevStats&&ps[i]!=vals[i]?'bump':''}">${vals[i]}</b><span>${l}</span></div>`).join('');
@@ -610,7 +617,7 @@ $('lang').querySelectorAll('button').forEach(b=>b.onclick=()=>{
 $('bNext').onclick=()=>callNext(myCtr,false);
 $('bSkip').onclick=()=>callNext(myCtr,true);
 $('bRecall').onclick=()=>recall(myCtr);
-$('bRepair').onclick=()=>toRepair(myCtr);
+$('leaveCb').onchange=e=>{const k=S.ctr[myCtr],c=k.cur&&T(k.cur);if(!c)return;c.leave=e.target.checked;save()};
 $('bReset').onclick=()=>{S=fresh();myCode=null;seenW=new Set();seenR=new Set();flashAnim();save();toast(t('tReset'))};
 $('bSound').onclick=()=>{soundOn=!soundOn;$('bSound').textContent=soundOn?t('soundOff'):t('soundOn');if(soundOn)chime()};
 $('bFull').onclick=()=>{const e=$('tvEl');try{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch(x){}};
