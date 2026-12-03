@@ -191,6 +191,7 @@ h1{font-family:var(--dsp);font-weight:800;text-transform:uppercase;font-size:46p
 .live .dot{width:1.2vmin;height:1.2vmin;min-width:8px;min-height:8px;background:#e0382c}
 .tvclock{text-align:right;font-weight:800;font-size:clamp(18px,4vmin,54px);font-variant-numeric:tabular-nums;line-height:.9;margin-left:3vmin}
 .tvclock small{display:block;font-weight:600;font-size:.34em;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:.5vmin}
+.tvclock .ap{font-size:.45em;margin-left:.15em;text-transform:lowercase}
 .tvclock .colon{animation:blink 1s steps(1) infinite}
 .tvb{flex:1;display:grid;grid-template-columns:1.3fr 1fr;min-height:0}
 .call{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:3vmin 3.4vmin;border-right:1px solid var(--line);background:#fff}
@@ -494,7 +495,7 @@ function renderCust(){
     else{st=t('doneMsg');dot=false;pct=100}
     const key=x.code+x.status,go=key!==tkKey;tkKey=key;
     if(cls==='called'&&vib[x.code]!==x.called){vib[x.code]=x.called;try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e){}}
-    const time=new Date(x.created).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    const time=t12(new Date(x.created));
     b.innerHTML=`<p class="eyebrow">${t('yourTicket')}</p>
       <div class="tkwrap ${cls}"><div class="ticket ${cls} ${go?'go':''}"><div class="top"><div class="shop"><span>Pro Mobile Fix JB</span><span>${time}</span></div>
       <div class="num">${digits(x.code)}</div><div class="svcname">${sv(x.svc,0)}</div></div>
@@ -567,8 +568,9 @@ function renderTV(){
   const r=S.tickets.filter(x=>x.status==='ready').map(x=>x.code);
   $('tvReady').innerHTML=r.length?r.map((c,i)=>`<b style="animation-delay:${i*80}ms">${c}</b>`).join(''):'<span style="color:var(--muted);opacity:.5">—</span>';
 }
-function clock(){const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
-  $('tvClock').innerHTML=`${hh}<span class="colon">:</span>${mm}<small>${d.toLocaleDateString(LANG==='ms'?'ms-MY':'en-GB',{weekday:'long',day:'numeric',month:'short'})}</small>`}
+function t12(d){const h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');return h+':'+m+(d.getHours()<12?'am':'pm')}
+function clock(){const d=new Date(),hh=d.getHours()%12||12,mm=String(d.getMinutes()).padStart(2,'0'),ap=d.getHours()<12?'am':'pm';
+  $('tvClock').innerHTML=`${hh}<span class="colon">:</span>${mm}<span class="ap">${ap}</span><small>${d.toLocaleDateString(LANG==='ms'?'ms-MY':'en-GB',{weekday:'long',day:'numeric',month:'short'})}</small>`}
 
 /* ---------- static text + render ---------- */
 function applyLang(){
